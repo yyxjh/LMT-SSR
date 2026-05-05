@@ -1,20 +1,20 @@
 # LMT-SSR
 
-## 项目介绍
+## Project Overview
 
-LMT-SSR 是一个用于 2D 结构光照明显微成像（Structured Illumination Microscopy, SIM）超分辨重建的深度学习项目。该项目基于 PHCT / SSR-SIM 重建框架，引入轻量化的 Parallel ET-Mamba 模块，用于低信噪比 SIM 数据的自监督超分辨重建。
+LMT-SSR is a deep learning project for 2D structured illumination microscopy (SIM) super-resolution reconstruction. It is based on the PHCT / SSR-SIM reconstruction framework and introduces a lightweight Parallel ET-Mamba module for self-supervised reconstruction of low-SNR SIM data.
 
-项目主要包含：
+The repository mainly contains:
 
-- `train_LMT-SSR.py`：LMT-SSR 训练入口。
-- `SSR_model/`：网络结构、损失函数和模型封装。
-- `SSR_data/`：数据读取与训练增强。
-- `SSR_logic/`：训练流程。
-- `SSR_options/`：训练配置文件。
-- `SIR_options/`：SIM 重建与 OTF 相关配置。
-- `utils/`：MRC 读写、图像处理、配置解析等工具函数。
+- `train_LMT-SSR.py`: training entry for LMT-SSR.
+- `SSR_model/`: network architectures, losses, and model wrappers.
+- `SSR_data/`: dataset loading and training augmentation.
+- `SSR_logic/`: training loop.
+- `SSR_options/`: training configuration files.
+- `SIR_options/`: SIM reconstruction and OTF configuration files.
+- `utils/`: utilities for MRC I/O, image processing, and option parsing.
 
-默认训练配置使用：
+The default training configuration uses:
 
 - `net_G_para1 = RLFB+ETMamba+Conv3`
 - `net_G_para2 = Conv3`
@@ -24,32 +24,32 @@ LMT-SSR 是一个用于 2D 结构光照明显微成像（Structured Illumination
 - `mamba_mlp_ratio = 1.5`
 - `mamba_scan_directions = 2`
 
-## 环境安装
+## Environment Setup
 
-建议使用 Conda 创建独立 Python 环境：
+Create a dedicated Conda environment:
 
 ```bash
 conda create -n lmt-ssr python=3.10 -y
 conda activate lmt-ssr
 ```
 
-根据自己的 CUDA 版本安装 PyTorch。以 CUDA 12.4 为例：
+Install PyTorch according to your CUDA version. For CUDA 12.4:
 
 ```bash
 pip install torch==2.5.1+cu124 torchvision==0.20.1+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
 ```
 
-然后安装其余依赖：
+Install the remaining dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-注意：部分脚本会导入 `SIR_core`，这是 SSR-SIM 使用的 SIM 重建后端。如果运行时提示找不到 `SIR_core`，需要将对应版本的 `SIR_core` 文件夹放到项目根目录，或加入 `PYTHONPATH`。
+Note: some scripts import `SIR_core`, the SIM reconstruction backend used by SSR-SIM. If `SIR_core` is missing at runtime, place the compatible `SIR_core` folder in the project root or add it to `PYTHONPATH`.
 
-## 训练
+## Training
 
-训练前需要准备好处理后的数据集目录，目录中应包含如下文件夹：
+Before training, prepare a processed dataset directory with the following structure:
 
 ```text
 DATASET_ROOT/
@@ -69,7 +69,7 @@ DATASET_ROOT/
 └── val_Json/
 ```
 
-运行默认 LMT-SSR 训练：
+Run the default LMT-SSR training:
 
 ```bash
 python train_LMT-SSR.py \
@@ -79,7 +79,7 @@ python train_LMT-SSR.py \
   --save-interval 5000
 ```
 
-训练结果会保存在数据集目录下，例如：
+Training outputs are saved under the dataset directory, for example:
 
 ```text
 self-supervised-val_reconstruction_phct_MT_LMT-SSR/
