@@ -12,6 +12,7 @@ The repository mainly contains:
 - `SSR_logic/`: training loop.
 - `SSR_options/`: training configuration files.
 - `SIR_options/`: SIM reconstruction and OTF configuration files.
+- `trained_model/`: pretrained LMT-SSR checkpoint.
 - `utils/`: utilities for MRC I/O, image processing, and option parsing.
 
 The default training configuration uses:
@@ -84,3 +85,11 @@ Training outputs are saved under the dataset directory, for example:
 ```text
 self-supervised-val_reconstruction_phct_MT_LMT-SSR/
 ```
+
+A pretrained checkpoint is provided at:
+
+```text
+trained_model/PSNR_BEST_G.pth
+```
+
+To continue training from this checkpoint, set `pretrained_netG` in the training JSON configuration to this path before running the training command.

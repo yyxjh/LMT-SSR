@@ -52,5 +52,9 @@ full-supervised*/
 *.npz
 *.csv
 
+# Keep the provided pretrained checkpoint
+!trained_model/
+!trained_model/**/*.pth
+
 # Keep repository OTF examples
 !OTFs/**/*.mrc
