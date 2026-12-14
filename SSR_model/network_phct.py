@@ -239,11 +239,12 @@ if __name__ == '__main__':
     device = torch.device('cuda:0')
     torch.backends.cudnn.benchmark = True
 
-    model = PHCT(9, 1, 'rlfb+etmamba+conv3', 'conv3', False, 40, scale=2, para5={
+    model = PHCT(9, 1, 'Conv3', 'RLFB+ET+Mamba+Conv3', True, 48, scale=2, para5={
         'mamba_d_state': 8,
         'mamba_expand': 1,
         'mamba_mlp_ratio': 1.5,
         'mamba_scan_directions': 2,
+        'transformer_num_heads': 8,
     })
     model = model.to(device)
     model.eval()

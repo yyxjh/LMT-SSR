@@ -1,11 +1,13 @@
 """
-Training entry for LMT-SSR on the CCPs dataset.
+Training entry for LMT-SSR (Lightweight Mixer-Transformer SSR).
 
-LMT-SSR:
-  - Body1: RLFB + Parallel ET-Mamba + Conv3
-  - Body2: Conv3
-  - C = 40
-  - Mamba: d_state=8, expand=1, mlp_ratio=1.5, scan_directions=2
+Final manuscript configuration (SSR_options/train_recon2d_lmt_ssr.json):
+  - Pre-modulation (Body1): Conv3
+  - Modulation (PGM/PPM): enabled (net_G_para3 = True)
+  - Post-modulation (Body2): RLFB -> Transformer (ET) -> BGM (MambaBlock) -> Conv3 (serial)
+  - Feature width: C = 48 (266,916 parameters = 0.2669 M)
+  - BGM settings: d_state=8, expand=1, mlp_ratio=1.5, scan_directions=2
+  - Transformer heads: 8
 """
 
 import argparse
@@ -19,73 +21,60 @@ from utils.option import AI_parse_read, AI_parse_process
 from SSR_logic.main_train_plain import main
 
 
-DEFAULT_DATASET_ROOT = r"E:\BioSR_Training_Data\Microtubules_lsnr_DST"
+DEFAULT_DATASET_ROOT = r"E:\BioSR_Training_Data\CCPs_lsnr_DST"
 
 
-def train_LMT(
+def train_lmt_ssr(
     dataset_root=DEFAULT_DATASET_ROOT,
     target_iter=80000,
-    net_tail="_MT_LMT-SSR",
+    net_tail="_lmt_ssr_c48",
     val_interval=5000,
     save_interval=5000,
     save_val_images=True,
     save_all_val_images=False,
+    pretrained_netG=None,
 ):
     config_path = os.path.join(
-        os.getcwd(), "SSR_options", "train_recon2d_phct_etmamba_parallel.json"
+        os.getcwd(), "SSR_options", "train_recon2d_lmt_ssr.json"
     )
     opt = AI_parse_read(config_path)
 
     opt["dataset_root"] = dataset_root
-    opt["supervise"] = "self-supervised-val"
-    opt["dataaug_random_angle_rotate"] = True
-    opt["read_whole_dataset_toGPU"] = True
-    opt["read_whole_dataset_toCPU"] = True
-
+    opt["net_tail"] = net_tail
+    opt["G_scheduler_IterNum"] = target_iter
     opt["num_iter_interval_val"] = val_interval
     opt["num_iter_interval_save"] = save_interval
-    # Save validation reconstructions by default so the generated image folder
-    # contains actual outputs instead of only placeholder directories.
     opt["save_val_images"] = save_val_images
     opt["save_all_val_images"] = save_all_val_images
-
-    opt["net_G_para1"] = "RLFB+ETMamba+Conv3"
-    opt["net_G_para2"] = "Conv3"
-    opt["net_G_para4"] = 40
-    opt["net_G_para5"] = {
-        "mamba_d_state": 8,
-        "mamba_expand": 1,
-        "mamba_mlp_ratio": 1.5,
-        "mamba_scan_directions": 2,
-    }
-
-    opt["G_scheduler_IterNum"] = target_iter
-    opt["net_tail"] = net_tail
+    if pretrained_netG:
+        opt["pretrained_netG"] = pretrained_netG
 
     opt = AI_parse_process(opt)
-    print("save_path =", opt["save_path"])
-    print("Target iter =", opt["G_scheduler_IterNum"])
-    print("net_G_para1 =", opt["net_G_para1"])
-    print("net_G_para2 =", opt["net_G_para2"])
-    print("net_G_para4 =", opt["net_G_para4"])
-    print("Mamba cfg =", opt["net_G_para5"])
-    print("val/save interval =", opt["num_iter_interval_val"], opt["num_iter_interval_save"])
-    main(json_path=None, opt=opt)
+    main(opt)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Train LMT-SSR (C=48 post-PGM serial).")
+    parser.add_argument("--dataset-root", type=str, default=DEFAULT_DATASET_ROOT)
+    parser.add_argument("--target-iter", type=int, default=80000)
+    parser.add_argument("--net-tail", type=str, default="_lmt_ssr_c48")
+    parser.add_argument("--val-interval", type=int, default=5000)
+    parser.add_argument("--save-interval", type=int, default=5000)
+    parser.add_argument("--pretrained-netG", type=str, default=None)
+    parser.add_argument("--no-save-val-images", action="store_true")
+    parser.add_argument("--save-all-val-images", action="store_true")
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset-root", type=str, default=DEFAULT_DATASET_ROOT)
-    parser.add_argument("--target-iter", type=int, default=80000)
-    parser.add_argument("--net-tail", type=str, default="_MT_LMT-SSR")
-    parser.add_argument("--val-interval", type=int, default=5000)
-    parser.add_argument("--save-interval", type=int, default=5000)
-    args = parser.parse_args()
-
-    train_LMT(
+    args = parse_args()
+    train_lmt_ssr(
         dataset_root=args.dataset_root,
         target_iter=args.target_iter,
         net_tail=args.net_tail,
         val_interval=args.val_interval,
         save_interval=args.save_interval,
+        save_val_images=not args.no_save_val_images,
+        save_all_val_images=args.save_all_val_images,
+        pretrained_netG=args.pretrained_netG,
     )

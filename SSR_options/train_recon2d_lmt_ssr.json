@@ -4,17 +4,18 @@
   "supervise": "self-supervised-val",
   "dataset_root": "",
   "net_G": "phct",
-  "net_G_para1": "RLFB+ETMamba+Conv3",
-  "net_G_para2": "Conv3",
+  "net_G_para1": "Conv3",
+  "net_G_para2": "RLFB+ET+Mamba+Conv3",
   "net_G_para3": true,
-  "net_G_para4": 40,
+  "net_G_para4": 48,
   "net_G_para5": {
     "mamba_d_state": 8,
     "mamba_expand": 1,
     "mamba_mlp_ratio": 1.5,
-    "mamba_scan_directions": 2
+    "mamba_scan_directions": 2,
+    "transformer_num_heads": 8
   },
-  "net_tail": "_etmamba_parallel",
+  "net_tail": "_lmt_ssr_c48",
   "onetps-algorithm": null,
   "pretrained_netG": null,
   "init_type": "kaiming_normal",
@@ -31,9 +32,9 @@
   "G_optimizer_weight_decay": 0.0,
   "G_scheduler_type": "CosineAnnealingLR",
   "G_scheduler_IterNum": 80000,
-  "G_scheduler_MinLR": 0.000001,
-  "num_iter_interval_val": 1000,
-  "num_iter_interval_save": 1000,
+  "G_scheduler_MinLR": 1e-06,
+  "num_iter_interval_val": 5000,
+  "num_iter_interval_save": 5000,
   "num_iter_interval_print": 100,
   "save_all_val_images": false
 }
