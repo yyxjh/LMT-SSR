@@ -4,8 +4,6 @@
 
 LMT-SSR (Lightweight Mixer–Transformer SSR) is a compact physics-guided self-supervised 2D structured illumination microscopy (SIM) reconstruction network built within the PHCT / SSR-SIM framework.
 
-> **Version Update**: The earlier `C = 40` pre-modulation parallel checkpoint (`trained_model/PSNR_BEST_G.pth`) and configuration (`SSR_options/train_recon2d_phct_etmamba_parallel.json`) have been removed and replaced by the latest `C = 48` post-modulation serial version (`SSR_options/train_recon2d_lmt_ssr.json` and `trained_model/LMT_SSR_CCPs_C48_80k.pth`).
-
 The repository mainly contains:
 
 - `train_LMT-SSR.py`: training entry for LMT-SSR.
@@ -27,23 +25,6 @@ The default LMT-SSR configuration (`SSR_options/train_recon2d_lmt_ssr.json`) use
 - `mamba_d_state = 8`, `mamba_expand = 1`, `mamba_mlp_ratio = 1.5`, `mamba_scan_directions = 2`
 
 Note: The sequence refinement block is termed **Bidirectional Gated Mixer (BGM)** in the manuscript (implemented in pure PyTorch without recurrent selective state-space scans); the legacy identifier `Mamba` / `MambaBlock` (`SSR_model/mamba_modules.py`) is retained in configuration keys and class names for compatibility.
-
-## Environment Setup
-
-Create a dedicated Conda environment:
-
-```bash
-conda create -n lmt-ssr python=3.10 -y
-conda activate lmt-ssr
-```
-
-Install PyTorch matching your CUDA version, then install the remaining dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Note: Some scripts import `SIR_core`, the SIM reconstruction backend used by SSR-SIM. If `SIR_core` is missing at runtime, place the compatible `SIR_core` folder in the project root or add it to `PYTHONPATH`.
 
 ## Training
 
@@ -73,7 +54,7 @@ Run the default LMT-SSR training:
 python train_LMT-SSR.py   --dataset-root /path/to/processed_dataset   --target-iter 80000   --val-interval 5000   --save-interval 5000
 ```
 
-A pretrained BioSR CCPs checkpoint for the latest `C = 48` architecture is provided at:
+A pretrained BioSR CCPs checkpoint is provided at:
 
 ```text
 trained_model/LMT_SSR_CCPs_C48_80k.pth
